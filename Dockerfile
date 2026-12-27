@@ -1,4 +1,6 @@
-FROM debian:stable
+# Pinned by codename so a rebuild never jumps to a new Debian (and Samba) release.
+ARG DEBIAN_RELEASE=trixie
+FROM debian:${DEBIAN_RELEASE}
 
 RUN apt-get update && apt-get upgrade -y && apt-get install -y samba
 

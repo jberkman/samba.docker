@@ -1,8 +1,15 @@
 #!/bin/bash
 set -e
 
-# Update package list and upgrade installed packages
-apt-get update && apt-get upgrade -y
+# Refuse to start unless every marker file exists. Markers live on the backing
+# filesystem, so a missing one means it isn't mounted and Samba would otherwise
+# serve (and Time Machine would write to) the empty mountpoint underneath.
+for marker in $REQUIRED_MARKERS; do
+  if [ ! -e "$marker" ]; then
+    echo "$marker not found: backing filesystem not mounted? Refusing to start." >&2
+    exit 1
+  fi
+done
 
 mkdir -vp /etc/samba/private/
 cp -va /etc/host/smbpasswd /etc/samba/private/
