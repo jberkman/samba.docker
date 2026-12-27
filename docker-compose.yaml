@@ -5,8 +5,11 @@ services:
     image: ghcr.io/jberkman/samba:latest
     # build: .
     ports:
-      - "139:139"
-      - "445:445"
+      # Loopback only by default, for Tailscale in userspace mode, which delivers
+      # tailnet connections to 127.0.0.1. Set SMB_BIND_ADDRESS to the 100.x
+      # address if Tailscale has a TUN interface, or 0.0.0.0 to serve the LAN.
+      - "${SMB_BIND_ADDRESS:-127.0.0.1}:139:139"
+      - "${SMB_BIND_ADDRESS:-127.0.0.1}:445:445"
     volumes:
       - /etc/passwd:/etc/host/passwd:ro
       - /etc/group:/etc/host/group:ro
@@ -16,3 +19,7 @@ services:
     restart: always
     environment:
       - TZ=UTC
+      # Space-separated. Create once, with the dataset mounted:
+      #   touch /srv/share/.mounted
+      # With one dataset per Mac, list a marker inside each of them.
+      - REQUIRED_MARKERS=/srv/share/.mounted
